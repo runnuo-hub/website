@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse the Nuo Desktop plugin catalog for Linux x86_64. Explore providers, tools, agents, workflows, and extensions before you install.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Nuo Hub — Plugin directory</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./hub.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M7 20V4L3 8M17 4v16l4-4"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M2 5h20M6 12h12m-8 7h4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="./"><img src="./mark.svg" width="34" height="34" alt="">Nuo Hub</a>
+    <nav aria-label="Directory">
+      <a class="catalog-link" href="./stable/linux-x86_64/catalog.json" target="_blank" rel="noopener">
+        Signed catalog <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <button class="primary" id="guide-open"><svg aria-hidden="true"><use href="#book"/></svg>Install guide</button>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Plugin directory</h1>
+      <p>Discover plugins for Nuo&nbsp;Desktop on Linux&nbsp;x86_64.</p>
+      <div role="search">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <input id="query" aria-label="Search plugins" type="search" placeholder="Find by name, ID or publisher" maxlength="160" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" disabled>
+        <kbd aria-hidden="true">/</kbd>
+        <button class="icon clear" aria-label="Clear search"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      </div>
+    </section>
+    <section class="directory" aria-label="Plugin catalog">
+      <div class="toolbar" hidden>
+        <div id="tabs" role="group" aria-label="Plugin categories"></div>
+        <label class="picker category">
+          <svg aria-hidden="true"><use href="#filter"/></svg>
+          <select id="category" aria-label="Plugin category"></select>
+          <svg aria-hidden="true" class="down"><use href="#right"/></svg>
+        </label>
+        <label class="picker">
+          <svg aria-hidden="true"><use href="#sort"/></svg>
+          <select id="sort-order" aria-label="Sort plugins">
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+            <option value="size">Largest first</option>
+          </select>
+          <svg aria-hidden="true" class="down"><use href="#right"/></svg>
+        </label>
+      </div>
+      <p id="status" role="status" class="visually-hidden"></p>
+      <p id="expired" hidden>This catalog has expired. Wait for a newer revision before installing.</p>
+      <ul id="plugins"></ul>
+      <div class="notice">
+        <h2 id="notice-title">Loading the catalog…</h2>
+        <p id="notice-body"></p>
+        <button id="retry" class="primary" hidden>Retry</button>
+        <button id="reset" class="primary" hidden>Clear filters</button>
+        <noscript>Enable JavaScript to search, or open the <a href="./stable/linux-x86_64/catalog.json">catalog JSON</a>.</noscript>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="revision">Stable · Linux x86_64</span>
+    <div>
+      <a href="./stable/linux-x86_64/catalog.json">Catalog JSON</a>
+      <a href="./stable/linux-x86_64/catalog.sig">Signature</a>
+      <a href="./stable.pub">Public key</a>
+    </div>
+  </footer>
+  <template id="card">
+    <li>
+      <a class="card">
+        <div class="heading">
+          <span class="art" aria-hidden="true"></span>
+          <div><h2></h2><span class="metadata"></span></div>
+          <svg aria-hidden="true" class="chevron"><use href="#right"/></svg>
+        </div>
+        <p></p>
+      </a>
+    </li>
+  </template>
+  <dialog id="package" aria-labelledby="package-name">
+    <div class="dialog-head">
+      <div class="heading">
+        <span class="art" aria-hidden="true"></span>
+        <div>
+          <h2 id="package-name" tabindex="-1"></h2>
+          <span class="metadata"></span>
+        </div>
+      </div>
+      <button class="icon close" aria-label="Close details"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+    <div class="dialog-content">
+      <p id="description"></p>
+      <div class="package-id">
+        <code id="package-id"></code>
+        <button id="copy-id">
+          <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy ID</span>
+        </button>
+      </div>
+      <p id="clipboard-hint" role="status"></p>
+      <dl id="facts"></dl>
+      <h3>Requested permissions</h3>
+      <ul id="permissions"></ul>
+      <section id="requires">
+        <h3>Dependencies</h3>
+        <div id="dependencies"></div>
+      </section>
+      <details>
+        <summary>Package files and SHA-256</summary>
+        <h4>Package digest</h4>
+        <code id="digest"></code>
+        <div id="files"></div>
+      </details>
+    </div>
+    <div class="dialog-foot">
+      <span>Linux x86_64</span>
+      <button class="primary" id="guide-package"><svg aria-hidden="true"><use href="#book"/></svg>How to install</button>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <h2 id="guide-title">Install in Nuo Desktop</h2>
+      <button class="icon close" aria-label="Close guide"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    </div>
+    <div class="dialog-content">
+      <p>Use a <strong>Linux x86_64</strong> build of Nuo Desktop configured for this registry and its public key.</p>
+      <ol>
+        <li><h3>Refresh the catalog</h3>
+          <p>In Desktop, open <strong>Plugins → Discover → Refresh</strong>. Desktop checks the catalog signature.</p>
+        </li>
+        <li><h3>Find the plugin</h3>
+          <p>Search for <strong id="guide-search">the plugin name or ID</strong> and open its installation review.</p>
+        </li>
+        <li><h3>Review and approve</h3>
+          <p>Check the publisher, version, permissions, dependencies and package digest. Approve only if you trust the plugin. Desktop verifies the package before installation.</p>
+        </li>
+      </ol>
+      <p id="after-install"></p>
+    </div>
+  </dialog>
+</body>
+</html>
