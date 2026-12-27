@@ -4,7 +4,9 @@
 
 The directory uses [distributions.json](distributions.json) to link Desktop IDs to public package recipes. For example, `commandcode-goat` in Desktop corresponds to [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). The **Copy ID** button copies the short ID used by Desktop.
 
-The site reads `./stable/linux-x86_64/catalog.json` relative to the page. A compatible Desktop build verifies the signed catalog and packages during installation. In Desktop, open **Plugins → Discover → Refresh**, find the plugin and review it before approving.
+The site reads `./stable/linux-x86_64/catalog.json` relative to the page. A compatible Desktop build verifies the signed catalog and packages during installation. In Desktop, open **Extensions → Refresh catalog**, find the plugin and review it before approving.
+
+The site shows category icons immediately, then requests the optional `./stable/linux-x86_64/icons.pack` from the same origin. It verifies the Ed25519 signature with `./stable.pub` and checks the SHA-256 digest of the exact catalog bytes before displaying any PNGs. Missing or invalid icons keep their category symbols. Browsing never fetches artwork from providers.
 
 ## Preview locally
 
@@ -23,7 +25,7 @@ python3 preview.py /path/to/stable --port 0
 python3 preview.py /path/to/build/linux-x86_64
 ```
 
-The preview listens on IPv4 loopback. It serves only the six site assets, the catalog, and the optional `catalog.sig` and `stable.pub` files. The public key is read from the staged site root when the catalog is under `stable/linux-x86_64/`. Missing signature and key links return 404 for unsigned previews. Package objects, source files outside the asset list and directory listings are unavailable.
+The preview listens on IPv4 loopback. It serves only the six site assets, the catalog, and the optional `catalog.sig`, `icons.pack` and `stable.pub` files. The public key is read from the staged site root when the catalog is under `stable/linux-x86_64/`. Missing signature and key links return 404 for unsigned previews. Package objects, source files outside the asset list and directory listings are unavailable.
 
 ## Check distribution IDs
 
@@ -31,6 +33,14 @@ Keep `distributions.json` in sync with the package IDs in the [registry manifest
 
 ```sh
 python3 -B -m unittest test_distributions
+```
+
+## Test icon loading
+
+With Node.js 22 or newer, the Playwright package and its Chromium browser available, run the optional browser check. It starts a loopback preview with a temporary signing key and tests delayed, invalid, oversized and missing icons.
+
+```sh
+node --test test_icons.js
 ```
 
 ## Publication

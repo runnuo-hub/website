@@ -48,9 +48,10 @@ def catalog_files(source):
             or not isinstance(catalog.get("entries"), list)):
         raise ValueError(f"Expected a Nuo catalog for {TARGET}.")
     files = {CHANNEL + "catalog.json": ("application/json", data)}
-    signature = source / "catalog.sig"
-    if signature.exists():
-        files[CHANNEL + "catalog.sig"] = ("application/octet-stream", read_file(signature))
+    for name in ("catalog.sig", "icons.pack"):
+        path = source / name
+        if path.exists():
+            files[CHANNEL + name] = ("application/octet-stream", read_file(path))
     if source.name == TARGET and source.parent.name == "stable":
         key = source.parents[1] / "stable.pub"
         if key.exists():

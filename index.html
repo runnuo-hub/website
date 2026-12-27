@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Browse the Nuo Desktop plugin catalog for Linux x86_64. Explore providers, tools, agents, workflows, and extensions before you install.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Nuo Hub — Plugin directory</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
@@ -78,6 +78,7 @@
       <a href="./stable/linux-x86_64/catalog.json">Catalog JSON</a>
       <a href="./stable/linux-x86_64/catalog.sig">Signature</a>
       <a href="./stable.pub">Public key</a>
+      <a href="https://github.com/runnuo-hub/registry/blob/main/notices/README.md">Notices</a>
     </div>
   </footer>
   <template id="card">
@@ -150,7 +151,7 @@
       <p>Use a <strong>Linux x86_64</strong> build of Nuo Desktop configured for this registry and its public key.</p>
       <ol>
         <li><h3>Refresh the catalog</h3>
-          <p>In Desktop, open <strong>Plugins → Discover → Refresh</strong>. Desktop checks the catalog signature.</p>
+          <p>In Desktop, open <strong>Extensions → Refresh catalog</strong>. Desktop checks the catalog signature.</p>
         </li>
         <li><h3>Find the plugin</h3>
           <p>Search for <strong id="guide-search">the plugin name or ID</strong> and open its installation review.</p>

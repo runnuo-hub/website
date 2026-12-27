@@ -141,13 +141,12 @@ h2 { font-size: 18px; font-weight: 650; letter-spacing: -.026em; }
   border-radius: 13px;
   color: var(--violet);
 }
+.art.image { background: transparent; }
+.art img { width: 100%; height: 100%; }
 .art svg { width: 32px; height: 32px; }
 .art.amber { background: #fff1dc; color: #ae5707; }
 .art.mint { background: #daf8ef; color: #05695d; }
 .art.sky { background: #e5efff; color: #205edb; }
-.art.lemon { background: #fff5bc; color: #926600; }
-.art.rose { background: #ffe7ee; color: #b41f60; }
-.art.ink { background: #232338; color: white; }
 .chevron { color: #9a9db0; margin-left: auto; width: 16px; }
 .card:hover .chevron { color: var(--violet); }
 .card p {
