@@ -105,11 +105,21 @@
     </div>
     <div class="dialog-content">
       <p id="description"></p>
-      <div class="package-id">
-        <code id="package-id"></code>
-        <button id="copy-id">
-          <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy ID</span>
-        </button>
+      <div class="identities">
+        <div class="package-id">
+          <span>Desktop ID</span>
+          <code id="package-id"></code>
+          <button id="copy-id">
+            <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy ID</span>
+          </button>
+        </div>
+        <div id="distribution" hidden>
+          <span>Distribution ID</span>
+          <code id="distribution-id"></code>
+          <a id="recipe" target="_blank" rel="noopener noreferrer" title="Open the package recipe on GitHub">
+            Recipe <svg aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </div>
       </div>
       <p id="clipboard-hint" role="status"></p>
       <dl id="facts"></dl>

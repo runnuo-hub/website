@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "packages": {
+    "antigravity": "io.github.runnuo.Antigravity",
+    "chatgpt-plan": "io.github.runnuo.ChatGPTPlan",
+    "code-query": "io.github.runnuo.CodeQuery",
+    "commandcode-goat": "io.github.runnuo.CommandCodeGoat",
+    "deepseek-api": "io.github.runnuo.DeepSeekAPI",
+    "developer": "io.github.runnuo.Developer",
+    "filesystem": "io.github.runnuo.Filesystem",
+    "github-copilot": "io.github.runnuo.GitHubCopilot",
+    "glm-coding-plan-cn": "io.github.runnuo.GLMCodingPlanCN",
+    "kimi-code": "io.github.runnuo.KimiCode",
+    "opencode-go": "io.github.runnuo.OpenCodeGo",
+    "opendesign-go": "io.github.runnuo.OpenDesignGo",
+    "openrouter-api": "io.github.runnuo.OpenRouterAPI",
+    "operator": "io.github.runnuo.Operator",
+    "philosophist": "io.github.runnuo.Philosophist",
+    "philosophy-corpus": "io.github.runnuo.PhilosophyCorpus",
+    "preflight": "io.github.runnuo.Preflight",
+    "qianwen-token-plan": "io.github.runnuo.QianwenTokenPlan",
+    "review": "io.github.runnuo.Review",
+    "scout": "io.github.runnuo.Scout",
+    "shell": "io.github.runnuo.Shell",
+    "web": "io.github.runnuo.Web"
+  }
+}

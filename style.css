@@ -189,11 +189,15 @@ dialog::backdrop { background: #15122f70; }
 .dialog-head h2 { font-size: 21px; outline: none; }
 .dialog-content { padding: 22px 26px; overflow-y: auto; overscroll-behavior: contain; color: var(--copy); font-size: 14px; line-height: 1.6; }
 .dialog-foot { border-top: 1px solid var(--line); padding: 14px 26px; color: var(--copy); font-size: 13px; }
-.package-id { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f6f6fc; padding: 8px 12px 8px 15px; border-radius: 10px; margin: 16px 0; }
 code { font: 13px/1.6 var(--mono); }
-#package-id { color: var(--ink); user-select: all; }
-#copy-id { font-size: 13px; font-weight: 600; flex: none; color: var(--violet); height: 34px; }
-#copy-id:hover { color: #322589; }
+.identities { background: #f6f6fc; border-radius: 10px; margin: 16px 0; padding: 0 14px; }
+.identities > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 9px 0; font-size: 12px; }
+.identities code { display: block; color: var(--ink); user-select: all; }
+#distribution { border-top: 1px solid var(--line); }
+#copy-id, #recipe { grid-area: 1 / 2 / 3 / 3; display: inline-flex; align-items: center; justify-self: end; font-size: 13px; font-weight: 600; color: var(--violet); height: 34px; }
+#copy-id:hover, #recipe:hover { color: #322589; }
+#recipe { gap: 3px; }
+#recipe:hover { text-decoration: underline; }
 #clipboard-hint:not(:empty) { color: #93360f; margin-bottom: 14px; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; }
 dt { color: var(--muted); }
@@ -263,6 +267,11 @@ h4 { margin: 16px 0 4px; }
   footer { flex-direction: column; gap: 12px; margin-top: 32px; }
   .dialog-head, .dialog-content, .dialog-foot { padding-left: 18px; padding-right: 18px; }
   .dialog-head h2 { font-size: 18px; }
+}
+@media (max-width: 460px) {
+  .identities > div { padding: 3px 0 9px; }
+  .identities code { grid-column: 1 / -1; font-size: 12px; }
+  #copy-id, #recipe { grid-row: 1; }
 }
 @media (max-width: 380px) {
   .hero { background-position: 82% center; }

@@ -15,6 +15,7 @@ ASSETS = {
     "index.html": "text/html; charset=utf-8",
     "style.css": "text/css; charset=utf-8",
     "hub.js": "text/javascript; charset=utf-8",
+    "distributions.json": "application/json",
     "mark.svg": "image/svg+xml",
     "observatory.svg": "image/svg+xml",
 }

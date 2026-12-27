@@ -136,6 +136,13 @@ function details(item) {
   heading(panel, item);
   $("#description").textContent = item.description;
   $("#package-id").textContent = item.id;
+  $("#distribution").hidden = !item.distribution;
+  $("#distribution-id").textContent = item.distribution;
+  if (item.distribution) {
+    $("#recipe").href = "https://github.com/runnuo-hub/" + item.distribution;
+  } else {
+    $("#recipe").removeAttribute("href");
+  }
   copyState(false);
   const facts = $("#facts");
   facts.replaceChildren();
@@ -243,14 +250,28 @@ document.addEventListener("keydown", event => {
   query.focus();
 });
 
+async function readJSON(path, timeout) {
+  const response = await fetch(path, {
+    cache: "no-cache", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(timeout)
+  });
+  if (!response.ok) throw new Error("File unavailable");
+  return response.json();
+}
+
+function distributionId(index, id) {
+  // Only accept a single repository name under the fixed Hub organization.
+  const name = index?.schema === 1 && index.packages?.[id];
+  return typeof name === "string" && /^io\.github\.runnuo\.[A-Z][A-Za-z0-9]{0,82}$/.test(name)
+    ? name : "";
+}
+
 async function load() {
   notice("Loading the catalog…");
   try {
-    const response = await fetch("./stable/linux-x86_64/catalog.json", {
-      cache: "no-cache", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(15000)
-    });
-    if (!response.ok) throw new Error("Catalog unavailable");
-    const catalog = await response.json();
+    const [catalog, distributions] = await Promise.all([
+      readJSON("./stable/linux-x86_64/catalog.json", 15000),
+      readJSON("./distributions.json", 5000).catch(() => null)
+    ]);
     if (catalog.target !== "linux-x86_64" || ![1, 2].includes(catalog.schema)
       || !Array.isArray(catalog.entries) || !catalog.entries.length) throw new Error("Unsupported catalog");
 
@@ -260,7 +281,8 @@ async function load() {
         || !types.has(item.kind) || !Array.isArray(item.permissions)
         || !Array.isArray(item.dependencies) || !Array.isArray(item.files)) throw new Error("Invalid entry");
       item.size = item.files.reduce((sum, file) => sum + file.size, 0);
-      item.search = [item.name, item.id, item.description, item.publisher, types.get(item.kind)]
+      item.distribution = distributionId(distributions, item.id);
+      item.search = [item.name, item.id, item.distribution, item.description, item.publisher, types.get(item.kind)]
         .join(" ").toLowerCase();
       packages.set(item.id, item);
     }
