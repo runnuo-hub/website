@@ -8,7 +8,8 @@ const panel = $("#package");
 const guide = $("#guide");
 const types = new Map([
   ["all", "All"], ["provider", "Provider"], ["tool", "Tool"],
-  ["role", "Agent"], ["workflow", "Workflow"], ["extension", "Extension"]
+  ["agent", "Agent"], ["skill", "Skill"], ["workflow", "Workflow"], ["bundle", "Bundle"],
+  ["extension", "Extension"]
 ]);
 const packages = new Map();
 let current;
@@ -18,9 +19,10 @@ const icons = new Map();
 const marks = new Map([
   ["provider", ["sky", "M6 17a4 4 0 0 1 0-8 6 6 0 0 1 12 0 4 4 0 0 1 0 8ZM9 13l3-3 3 3m-3-3v10"]],
   ["tool", ["amber", "M4 20q-2-2 0-4l6-6Q8 3 16 3l-3 4 4 4 4-3q0 8-7 6l-6 6q-2 2-4 0Z"]],
-  ["role", ["mint", "M5 20v-2q0-4 7-4t7 4v2M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0"]],
+  ["agent", ["mint", "M5 20v-2q0-4 7-4t7 4v2M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0"]],
   ["workflow", ["violet", "M5 13V7h5m4 10h5v-6M3 15h5v5H3Zm13-11h5v5h-5Z"]],
-  ["extension", ["sky", "M3 7l9-5 9 5-9 5Zm0 0v10l9 5 9-5V7m-9 5v10"]]
+  ["skill", ["mint", "M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"]],
+  ["bundle", ["sky", "M3 7l9-5 9 5-9 5Zm0 0v10l9 5 9-5V7m-9 5v10"]]
 ]);
 
 function draw(container, item) {
@@ -31,7 +33,7 @@ function draw(container, item) {
     container.replaceChildren(icon.cloneNode());
     return;
   }
-  const [tone, d] = marks.get(item.kind);
+  const [tone, d] = marks.get(item.kind === "extension" ? "bundle" : item.kind);
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   const path = document.createElementNS(ns, "path");
@@ -64,9 +66,13 @@ function heading(node, item) {
   node.querySelector(".metadata").textContent = types.get(item.kind) + "  ·  v" + item.version;
 }
 
+function matches(item, kind) {
+  return kind === "all" || kind === item.kind || Boolean(item.provides?.[kind + "s"]?.length);
+}
+
 function filters() {
   for (const [kind, label] of types) {
-    const entries = [...packages.values()].filter(item => kind === "all" || kind === item.kind);
+    const entries = [...packages.values()].filter(item => matches(item, kind));
     if (!entries.length) continue;
     const name = kind === "all" ? label : label + "s";
     const button = element("button", name);
@@ -93,7 +99,7 @@ function notice(title, body, button) {
 function render() {
   const words = query.value.trim().toLowerCase().split(/\s+/);
   const visible = [...packages.values()].filter(item =>
-    (category.value === "all" || item.kind === category.value)
+    matches(item, category.value)
     && words.every(word => item.search.includes(word))
   );
   const compare = (a, b) => a.name.localeCompare(b.name, "en");
@@ -113,9 +119,36 @@ function render() {
     cards.append(card);
   }
   $("#plugins").replaceChildren(cards);
-  $("#status").textContent = visible.length + (visible.length === 1 ? " plugin" : " plugins");
+  $("#status").textContent = visible.length + (visible.length === 1 ? " package" : " packages");
   if (visible.length) notice();
-  else notice("No matching plugins", "Try another search or change the category.", "reset");
+  else notice("No matching packages", "Try another search or change the category.", "reset");
+}
+
+function packageLinks(node, ids) {
+  node.hidden = ids.length === 0;
+  node.querySelector("div").replaceChildren(...ids.map(id => {
+    const dependency = packages.get(id);
+    if (!dependency) return element("span", id);
+    const link = element("a", dependency.name + " · " + types.get(dependency.kind));
+    link.href = href(id);
+    return link;
+  }));
+}
+
+async function previewSkill(item) {
+  const output = $("#instructions");
+  output.textContent = "Checking SKILL.md…";
+  try {
+    const file = item.files.find(f => f.path === "SKILL.md");
+    if (!file || !/^[0-9a-f]{64}$/.test(file.sha256) || !Number.isInteger(file.size)
+      || file.size < 1 || file.size > 1048576) throw new Error();
+    const bytes = await limitedFile("./stable/linux-x86_64/objects/" + file.sha256, file.size);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    if (bytes.length !== file.size || hashHex(hash) !== file.sha256) throw new Error();
+    if (item === current) output.textContent = utf8.decode(bytes);
+  } catch {
+    if (item === current) output.textContent = "The instructions could not be verified against the catalog.";
+  }
 }
 
 function details(item) {
@@ -139,18 +172,19 @@ function details(item) {
   fact("Size", size(item.size));
   if (item.endpoint) fact("Endpoint", item.endpoint);
   if (item.kind === "provider") fact("Connection", item.static_key ? "API key" : "Account sign-in");
-  if (item.required_agents?.length) fact("Required agents", item.required_agents.join(", "));
+  $("#target").textContent = item.target === "any" ? "Portable package" : "Linux x86_64";
+  if (item.exports?.length) fact("Tool operations", item.exports.join(", "));
+  const members = item.kind === "bundle" ? Object.values(item.provides).flat() : [];
+  packageLinks($("#members"), members);
+  packageLinks($("#requires"), [...item.dependencies, ...(item.required_agents || [])]);
+  $("#skill").hidden = item.kind !== "skill";
+  $("#instructions").textContent = "";
+  if (item.kind === "skill") previewSkill(item);
 
-  const permissions = item.permissions.length ? item.permissions : ["No additional permissions declared."];
+  const permissions = item.permissions.length ? item.permissions : [item.kind === "bundle"
+    ? "Review each member and its prerequisites before installation."
+    : "No additional permissions declared."];
   $("#permissions").replaceChildren(...permissions.map(p => element("li", p)));
-  $("#requires").hidden = !item.dependencies.length;
-  $("#dependencies").replaceChildren(...item.dependencies.map(id => {
-    const dependency = packages.get(id);
-    if (!dependency) return element("span", id);
-    const link = element("a", dependency.name);
-    link.href = href(id);
-    return link;
-  }));
   $("#digest").textContent = item.digest;
   $("#files").replaceChildren();
   for (const file of item.files) {
@@ -170,10 +204,14 @@ function route() {
 }
 
 function showGuide(item) {
-  $("#guide-search").textContent = item ? item.id : "the plugin name or ID";
+  $("#guide-search").textContent = item ? item.id : "the package name or ID";
   let note = "";
   if (!item || ["workflow", "extension"].includes(item.kind)) {
     note = "For workflows and extensions, installation stages a revision. Open Extensions → Manage → Server to activate and configure its members.";
+  } else if (item.kind === "skill") {
+    note = "Review SKILL.md, its files and the destination. Use /skills in a thread to check availability.";
+  } else if (item.kind === "bundle") {
+    note = "Review each member and its dependencies. Installing a bundle grants no permissions.";
   } else if (item.kind === "provider") {
     note = item.static_key
       ? "Enter your API key in Desktop and choose a model."
@@ -265,6 +303,10 @@ async function limitedFile(path, limit) {
 
 const utf8 = new TextDecoder("utf-8", {fatal: true});
 
+function hashHex(hash) {
+  return Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 async function readIcons(catalogBytes) {
   const [keyBytes, pack, digest] = await Promise.all([
     limitedFile("./stable.pub", 128),
@@ -278,7 +320,7 @@ async function readIcons(catalogBytes) {
   const bytes = pack.subarray(64);
   if (!await crypto.subtle.verify("Ed25519", key, pack.subarray(0, 64), bytes)) return;
   const data = JSON.parse(utf8.decode(bytes));
-  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const hash = hashHex(new Uint8Array(digest));
   if (data.schema !== 1 || data.catalog_sha256 !== hash || !data.icons
     || typeof data.icons !== "object" || Array.isArray(data.icons)) return;
 
@@ -325,21 +367,23 @@ async function load() {
   notice("Loading the catalog…");
   try {
     const [catalogBytes, distributions] = await Promise.all([
-      localFile("./stable/linux-x86_64/catalog.json", 15000).then(r => r.arrayBuffer()),
+      limitedFile("./stable/linux-x86_64/catalog.json", 512 * 1024),
       localFile("./distributions.json", 5000).then(r => r.json()).catch(() => null)
     ]);
     const catalog = JSON.parse(utf8.decode(catalogBytes));
-    if (catalog.target !== "linux-x86_64" || ![1, 2].includes(catalog.schema)
+    if (catalog.target !== "linux-x86_64" || ![2, 3].includes(catalog.schema)
       || !Array.isArray(catalog.entries) || !catalog.entries.length) throw new Error("Unsupported catalog");
 
     // This is a display-only index. Desktop performs signature and package verification.
     for (const item of catalog.entries) {
+      if (catalog.schema === 2 && item.kind === "role") item.kind = "agent";
       if (typeof item.id !== "string" || !item.id || !item.name || packages.has(item.id) || item.kind === "all"
         || !types.has(item.kind) || !Array.isArray(item.permissions)
         || !Array.isArray(item.dependencies) || !Array.isArray(item.files)) throw new Error("Invalid entry");
       item.size = item.files.reduce((sum, file) => sum + file.size, 0);
       item.distribution = distributionId(distributions, item.id);
-      item.search = [item.name, item.id, item.distribution, item.description, item.publisher, types.get(item.kind)]
+      item.search = [item.name, item.id, item.distribution, item.description, item.publisher, types.get(item.kind),
+        ...(item.exports || []), ...Object.values(item.provides || {}).flat()]
         .join(" ").toLowerCase();
       packages.set(item.id, item);
     }

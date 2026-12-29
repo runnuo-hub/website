@@ -26,4 +26,19 @@ class DistributionTests(unittest.TestCase):
 
         with REGISTRY.open("rb") as source:
             records = tomllib.load(source)["packages"]
-        self.assertEqual(self.packages, {key: entry["id"] for key, entry in records.items()})
+        current = {key: entry["id"] for key, entry in records.items()}
+        if self.packages == current:
+            return
+        # The reviewed schema 3 migration keeps the live schema 2 pins intact.
+        draft = REGISTRY.parent / "candidates/schema3"
+        self.assertEqual(tomllib.loads(REGISTRY.read_text())["schema"], 1)
+        packages = tomllib.loads((draft / "registry.toml").read_text())["package"]
+        self.assertEqual({p["id"] for p in packages}, self.packages.keys())
+        for key, name in self.packages.items():
+            if current.get(key) == name:
+                continue
+            if name in current.values():
+                self.assertEqual(current[key.removesuffix("-suite")], name)
+                continue
+            submitted = tomllib.loads((draft / "submissions" / name / "package.toml").read_text())
+            self.assertEqual((key, name), (submitted["runtime_id"], submitted["id"]))

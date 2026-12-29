@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse the Nuo Desktop plugin catalog for Linux x86_64. Explore providers, tools, agents, workflows, and extensions before you install.">
+  <meta name="description" content="Browse the Nuo Desktop package catalog for Linux x86_64. Explore providers, tools, agents, skills, workflows, and bundles before you install.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Nuo Hub — Plugin directory</title>
+  <title>Nuo Hub — Package directory</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
   <script src="./hub.js" defer></script>
@@ -33,26 +33,26 @@
   </header>
   <main>
     <section class="hero" aria-labelledby="title">
-      <h1 id="title">Plugin directory</h1>
-      <p>Discover plugins for Nuo&nbsp;Desktop on Linux&nbsp;x86_64.</p>
+      <h1 id="title">Package directory</h1>
+      <p>Discover skills, tools and workflows for Nuo&nbsp;Desktop.</p>
       <div role="search">
         <svg aria-hidden="true"><use href="#search"/></svg>
-        <input id="query" aria-label="Search plugins" type="search" placeholder="Find by name, ID or publisher" maxlength="160" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" disabled>
+        <input id="query" aria-label="Search packages" type="search" placeholder="Find by name, ID or publisher" maxlength="160" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" disabled>
         <kbd aria-hidden="true">/</kbd>
         <button class="icon clear" aria-label="Clear search"><svg aria-hidden="true"><use href="#cross"/></svg></button>
       </div>
     </section>
-    <section class="directory" aria-label="Plugin catalog">
+    <section class="directory" aria-label="Package catalog">
       <div class="toolbar" hidden>
-        <div id="tabs" role="group" aria-label="Plugin categories"></div>
+        <div id="tabs" role="group" aria-label="Package categories"></div>
         <label class="picker category">
           <svg aria-hidden="true"><use href="#filter"/></svg>
-          <select id="category" aria-label="Plugin category"></select>
+          <select id="category" aria-label="Package category"></select>
           <svg aria-hidden="true" class="down"><use href="#right"/></svg>
         </label>
         <label class="picker">
           <svg aria-hidden="true"><use href="#sort"/></svg>
-          <select id="sort-order" aria-label="Sort plugins">
+          <select id="sort-order" aria-label="Sort packages">
             <option value="az">Name A–Z</option>
             <option value="za">Name Z–A</option>
             <option value="size">Largest first</option>
@@ -124,11 +124,19 @@
       </div>
       <p id="clipboard-hint" role="status"></p>
       <dl id="facts"></dl>
+      <section id="members" hidden>
+        <h3>Included packages</h3>
+        <div class="package-links"></div>
+      </section>
+      <section id="skill" hidden>
+        <h3>SKILL.md</h3>
+        <pre id="instructions" tabindex="0"></pre>
+      </section>
       <h3>Requested permissions</h3>
       <ul id="permissions"></ul>
       <section id="requires">
         <h3>Dependencies</h3>
-        <div id="dependencies"></div>
+        <div class="package-links"></div>
       </section>
       <details>
         <summary>Package files and SHA-256</summary>
@@ -138,7 +146,7 @@
       </details>
     </div>
     <div class="dialog-foot">
-      <span>Linux x86_64</span>
+      <span id="target">Linux x86_64</span>
       <button class="primary" id="guide-package"><svg aria-hidden="true"><use href="#book"/></svg>How to install</button>
     </div>
   </dialog>
@@ -153,11 +161,11 @@
         <li><h3>Refresh the catalog</h3>
           <p>In Desktop, open <strong>Extensions → Refresh catalog</strong>. Desktop checks the catalog signature.</p>
         </li>
-        <li><h3>Find the plugin</h3>
-          <p>Search for <strong id="guide-search">the plugin name or ID</strong> and open its installation review.</p>
+        <li><h3>Find the package</h3>
+          <p>Search for <strong id="guide-search">the package name or ID</strong> and open its installation review.</p>
         </li>
         <li><h3>Review and approve</h3>
-          <p>Check the publisher, version, permissions, dependencies and package digest. Approve only if you trust the plugin. Desktop verifies the package before installation.</p>
+          <p>Check the publisher, version, permissions, dependencies and package digest. Approve only if you trust the package. Desktop verifies the package before installation.</p>
         </li>
       </ol>
       <p id="after-install"></p>

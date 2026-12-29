@@ -105,3 +105,50 @@ test("signed icons enhance a working directory without external requests", {time
   assert.deepEqual(await reload(catalog), []);
   assert.deepEqual(external, []);
 });
+
+test("a signed-catalog shape distinguishes members, dependencies, exports and skill files",
+  {timeout: 30000}, async t => {
+    const root = mkdtempSync(join(tmpdir(), "nuo-packages-"));
+    t.after(() => rmSync(root, {recursive: true, force: true}));
+    const channel = join(root, "stable", "linux-x86_64");
+    mkdirSync(join(channel, "objects"), {recursive: true});
+    const document = Buffer.from("Review the change.\n<script>alert(1)</script>");
+    const sha256 = createHash("sha256").update(document).digest("hex");
+    const entries = [
+      {id: "docs", kind: "skill", provides: {skills: ["docs"]},
+        files: [{path: "SKILL.md", size: document.length, sha256}]},
+      {id: "fs", kind: "tool", provides: {tools: ["fs"]}, exports: ["read_file"]},
+      {id: "suite", kind: "bundle", provides: {skills: ["docs"]}},
+      {id: "writer", kind: "agent", provides: {agents: ["writer"]}, dependencies: ["fs"]}
+    ].map(item => ({name: item.id, version: "1.0.0", target: "any",
+      permissions: [], files: [], dependencies: [], ...item}));
+    writeFileSync(join(channel, "objects", sha256), document);
+    writeFileSync(join(channel, "catalog.json"), JSON.stringify({target: "linux-x86_64", schema: 3, entries}));
+    const server = spawn("python3", [join(__dirname, "preview.py"), root, "--port", "0"]);
+    t.after(() => server.kill());
+    const [url] = await once(createInterface({input: server.stdout}), "line");
+    const browser = await chromium.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({viewport: {width: 1320, height: 800}});
+    await page.goto(url);
+    await page.click('#tabs [value="skill"]');
+    assert.equal(await page.locator(".card").count(), 2);
+    await page.click('.card[href="#plugin/suite"]');
+    await page.click("#members a");
+    await page.waitForFunction(() => document.querySelector("#instructions").textContent.startsWith("Review"));
+    assert.equal(await page.textContent("#instructions"), document.toString());
+    assert.equal(await page.locator("#instructions script").count(), 0);
+    await page.click("#package .close");
+    await page.click('#tabs [value="tool"]');
+    assert.equal(await page.locator(".card").count(), 1);
+    await page.fill("#query", "read_file");
+    await page.click(".card");
+    await page.waitForFunction(() => document.getElementById("facts").textContent.includes("read_file"));
+    assert.match(await page.textContent("#facts"), /read_file/);
+    await page.click("#package .close");
+    await page.route("**/objects/*", route => route.fulfill({body: "changed"}));
+    await page.fill("#query", "");
+    await page.click('#tabs [value="skill"]');
+    await page.click('.card[href="#plugin/docs"]');
+    await page.waitForFunction(() => document.querySelector("#instructions").textContent.includes("could not be verified"));
+  });

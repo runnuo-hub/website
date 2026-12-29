@@ -2,8 +2,10 @@
 """Preview the static Nuo Hub portal against a local catalog."""
 
 import argparse
+import hashlib
 import json
 import os
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -48,6 +50,23 @@ def catalog_files(source):
             or not isinstance(catalog.get("entries"), list)):
         raise ValueError(f"Expected a Nuo catalog for {TARGET}.")
     files = {CHANNEL + "catalog.json": ("application/json", data)}
+    # Only serve a listed, hash-matching instruction document. Never expose
+    # local scripts, binaries, arbitrary objects or directory listings.
+    if (source / "objects").is_dir() and not (source / "objects").is_symlink():
+        for entry in catalog["entries"]:
+            if entry.get("kind") != "skill":
+                continue
+            for obj in entry["files"]:
+                if obj["path"] != "SKILL.md" or not re.fullmatch("[a-f0-9]{64}", obj["sha256"]):
+                    continue
+                key = "objects/" + obj["sha256"]
+                path = source / key
+                if (not 0 < obj["size"] <= 1024 * 1024 or path.is_symlink()
+                        or not path.is_file() or path.stat().st_size != obj["size"]):
+                    continue
+                raw = read_file(path)
+                if hashlib.sha256(raw).hexdigest() == obj["sha256"]:
+                    files[CHANNEL + key] = ("text/plain; charset=utf-8", raw)
     for name in ("catalog.sig", "icons.pack"):
         path = source / name
         if path.exists():

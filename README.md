@@ -4,6 +4,8 @@
 
 The directory uses [distributions.json](distributions.json) to link Desktop IDs to public package recipes. For example, `commandcode-goat` in Desktop corresponds to [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). The **Copy ID** button copies the short ID used by Desktop.
 
+The schema 3 directory filters by package kind and explicit bundle members. A tool's exported operations are searchable. Dependencies remain separate from membership. Opening a Skill fetches only its bounded SKILL.md object, checks its length and SHA-256 against the directory and displays plain text. A website preview does not authorize installation. Native icon artwork takes priority over a distribution's listing icon in the signed icon pack.
+
 The site reads `./stable/linux-x86_64/catalog.json` relative to the page. A compatible Desktop build verifies the signed catalog and packages during installation. In Desktop, open **Extensions → Refresh catalog**, find the plugin and review it before approving.
 
 The site shows category icons immediately, then requests the optional `./stable/linux-x86_64/icons.pack` from the same origin. It verifies the Ed25519 signature with `./stable.pub` and checks the SHA-256 digest of the exact catalog bytes before displaying any PNGs. Missing or invalid icons keep their category symbols. Browsing never fetches artwork from providers.
