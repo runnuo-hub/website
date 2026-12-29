@@ -2,10 +2,11 @@
   "schema": 1,
   "packages": {
     "antigravity": "io.github.runnuo.Antigravity",
+    "canvas": "io.github.runnuo.Canvas",
     "chatgpt-plan": "io.github.runnuo.ChatGPTPlan",
-    "code-query": "io.github.runnuo.CodeQuery",
     "commandcode-goat": "io.github.runnuo.CommandCodeGoat",
     "deepseek-api": "io.github.runnuo.DeepSeekAPI",
+    "designer": "io.github.runnuo.Designer",
     "developer": "io.github.runnuo.Developer",
     "filesystem": "io.github.runnuo.Filesystem",
     "github-copilot": "io.github.runnuo.GitHubCopilot",
